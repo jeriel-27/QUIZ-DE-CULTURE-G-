@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Quiz de culture générale</title>
+<meta name="claude:search" content="Un quiz de culture générale d’apparence tout à fait classique, qui bascule à la dernière question vers un thème romantique blanc et rose pour inviter quelqu’un à sortir. Le bouton Non s’enfuit et le bouton Oui grossit. Pensé pour un téléphone.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--white:#ffffff;--pink-100:#fde4ec;--pink-200:#f9c6d7;--pink-400:#ee8fb0;--pink-600:#d9608d;--pink-800:#8c2f55;--ink:#5a2540;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#eef1f6;color:#1f2937;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;transition:background-color 1s}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,var(--white),var(--pink-100));opacity:0;transition:opacity 1.2s;z-index:0}
+body.love::before{opacity:1}
+.card{position:relative;z-index:2;width:min(92vw,420px);animation:in .5s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* Thème quiz classique */
+#quiz{padding:26px 22px 22px;border-radius:14px;background:#fff;border:1px solid #dde2ea;box-shadow:0 4px 16px rgba(15,23,42,.08);text-align:left}
+#quiz .tag{font-size:13px;font-weight:600;color:#2f6fed;margin:0 0 12px;text-transform:uppercase;letter-spacing:.06em}
+.bar{height:6px;border-radius:6px;background:#e5e9f0;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;width:0;background:#2f6fed;border-radius:6px;transition:width .5s}
+#quiz .count{font-size:13px;color:#6b7280;margin:0 0 18px}
+#quiz h1{font-size:20px;font-weight:600;margin:0 0 18px;color:#111827;line-height:1.35}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:#f9fafb;color:#1f2937;border:1.5px solid #d6dbe4;border-radius:10px;padding:13px 14px;font:inherit;font-size:16px;cursor:pointer;touch-action:manipulation;transition:background .2s,border-color .2s}
+.opt b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#e5e9f0;color:#4b5563;font-size:13px;flex:none}
+.opt.good{background:#e7f6ec;border-color:#2e9d57}
+.opt.good b{background:#2e9d57;color:#fff}
+.opt.bad{background:#fdeceb;border-color:#d64545}
+.opt.bad b{background:#d64545;color:#fff}
+.fb{min-height:22px;margin:14px 0 0;color:#4b5563;font-size:14px}
+/* Thème romantique */
+#ask,#win{display:none;padding:40px 24px 32px;border-radius:24px;background:var(--white);border:1px solid var(--pink-200);box-shadow:0 14px 40px rgba(217,96,141,.15);font-family:Georgia,"Times New Roman",serif;color:var(--ink)}
+.line{width:48px;height:2px;background:var(--pink-400);margin:0 auto 18px;border-radius:2px}
+.lcount{font-size:14px;font-style:italic;color:var(--pink-600);margin:0 0 14px}
+#ask h1,#win h1{font-size:25px;font-weight:normal;margin:0 0 20px;color:var(--pink-800);line-height:1.3}
+p.msg{margin:0 0 24px;font-size:16px;color:var(--ink);opacity:.75;min-height:44px}
+.btns{display:flex;gap:18px;justify-content:center;align-items:center;min-height:120px}
+.btns button{font:inherit;border:0;border-radius:999px;padding:13px 30px;cursor:pointer;touch-action:manipulation}
+#oui{background:var(--pink-600);color:var(--white);font-size:18px;box-shadow:0 6px 18px rgba(217,96,141,.35);transition:transform .35s cubic-bezier(.3,1.6,.5,1);z-index:3}
+#non{background:var(--white);color:var(--pink-600);border:1.5px solid var(--pink-400);font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:normal;border-radius:999px;padding:13px 30px;cursor:pointer;touch-action:manipulation;transition:left .22s,top .22s}
+#non.run{position:fixed;z-index:6}
+small{display:block;margin-top:20px;color:var(--pink-400);font-size:13px;font-style:italic}
+.petal{position:fixed;top:-30px;z-index:1;pointer-events:none;border-radius:60% 0 60% 0;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(420deg)}}
+.confetti{position:fixed;z-index:9;pointer-events:none;will-change:transform,opacity}
+.send{display:inline-block;margin-top:6px;padding:15px 30px;border-radius:999px;background:var(--pink-600);color:var(--white);text-decoration:none;font-size:18px;box-shadow:0 6px 18px rgba(217,96,141,.35)}
+#snd{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:8;font-family:Georgia,serif;font-size:13px;font-style:italic;color:var(--pink-600);background:var(--white);border:1px solid var(--pink-200);border-radius:999px;padding:7px 14px;cursor:pointer;touch-action:manipulation}
+body.love #snd{display:block}
+</style>
+</head>
+<body>
+<button id="snd" type="button">Musique : oui</button>
+<div class="card" id="quiz">
+  <p class="tag">Quiz de culture générale</p>
+  <div class="bar"><i id="bar"></i></div>
+  <p class="count" id="count"></p>
+  <h1 id="qtext"></h1>
+  <div class="opts" id="opts"></div>
+  <p class="fb" id="fb"></p>
+</div>
+
+<div class="card" id="ask">
+  <div class="line"></div>
+  <p class="lcount">Question 3 sur 3</p>
+  <h1 id="askTitle">Veux-tu sortir avec moi ?</h1>
+  <p class="msg" id="msg">Prends ton temps. Mais pas trop.</p>
+  <div class="btns">
+    <button id="oui">Oui</button>
+    <button id="non">Non</button>
+  </div>
+  <small>Codé avec stress, amour et beaucoup de café.</small>
+</div>
+
+<div class="card" id="win">
+  <div class="line"></div>
+  <h1>Youpi!!.</h1>
+  <p class="msg" style="min-height:0;margin-bottom:14px">Tu viens de faire de moi la personne la plus heureuse du monde.<br><br>Il reste une dernière étape, pour que ce soit officiel et irréversible :</p>
+  <a class="send" href="https://wa.me/22644924535?text=Oui%2C%20je%20veux%20bien%20sortir%20avec%20toi%20!%20Le%20bouton%20Non%20courait%20trop%20vite%20de%20toute%20fa%C3%A7on." target="_blank" rel="noopener">Envoyer ma réponse</a>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var name=decodeURIComponent((location.hash||"").slice(1)).replace(/[<>&"]/g,"").trim();
+  if(name){$("askTitle").textContent=name+", veux-tu sortir avec moi ?";}
+  var Q=[
+    {q:"Le soleil se lève à…",o:["L’est","L’ouest","Le nord"],a:0},
+    {q:"À quelle température l’eau bout-elle ?",o:["50 °C","100 °C","150 °C"],a:1}
+  ];
+  var i=0,locked=false;
+  function show(){
+    locked=false;
+    $("count").textContent="Question "+(i+1)+" sur 3";
+    $("bar").style.width=(i/3*100)+"%";
+    $("qtext").textContent=Q[i].q;
+    $("fb").textContent="";
+    var box=$("opts");box.innerHTML="";
+    Q[i].o.forEach(function(t,k){
+      var b=document.createElement("button");
+      b.className="opt";
+      var l=document.createElement("b");l.textContent="ABC".charAt(k);
+      var s=document.createElement("span");s.textContent=t;
+      b.appendChild(l);b.appendChild(s);
+      b.addEventListener("click",function(){pick(b,k)});
+      box.appendChild(b);
+    });
+  }
+  function pick(b,k){
+    if(locked)return;locked=true;
+    unlock();
+    var all=$("opts").children;
+    all[Q[i].a].classList.add("good");
+    if(k===Q[i].a){$("fb").textContent="Bonne réponse.";}
+    else{b.classList.add("bad");$("fb").textContent="Mauvaise réponse.";}
+    $("bar").style.width=((i+1)/3*100)+"%";
+    setTimeout(function(){
+      i++;
+      if(i<Q.length){show();}
+      else{
+        $("quiz").style.display="none";
+        document.body.classList.add("love");
+        $("ask").style.display="block";
+        try{startMusic();}catch(err){}
+      }
+    },1100);
+  }
+  show();
+
+  var mctx=null,master=null,musicOn=true,musicStarted=false,ci=0;
+  var chords=[[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,392]];
+  function unlock(){
+    try{
+      if(!mctx){
+        var AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC)return;
+        mctx=new AC();
+        master=mctx.createGain();
+        master.gain.value=0;
+        master.connect(mctx.destination);
+      }
+      if(mctx.state==="suspended"){mctx.resume();}
+    }catch(err){}
+  }
+  function tone(f,start,dur,type,vol,att,rel){
+    var o=mctx.createOscillator(),g=mctx.createGain();
+    o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,start);
+    g.gain.exponentialRampToValueAtTime(vol,start+att);
+    g.gain.setValueAtTime(vol,start+dur-rel);
+    g.gain.exponentialRampToValueAtTime(0.0001,start+dur);
+    o.connect(g);g.connect(master);
+    o.start(start);o.stop(start+dur+.05);
+  }
+  function playChord(){
+    if(!mctx)return;
+    var t=mctx.currentTime+0.05,ch=chords[ci%4];ci++;
+    ch.forEach(function(f,k){tone(f*(k===0?0.5:1),t,4.4,"sine",0.045,1.3,1.6);});
+    var order=[0,1,2,3,2,1,2,3];
+    for(var k=0;k<8;k++){tone(ch[order[k]]*2,t+k*0.5,1.6,"triangle",0.035,0.02,1.4);}
+  }
+  function startMusic(){
+    unlock();
+    if(!mctx||musicStarted)return;
+    musicStarted=true;
+    master.gain.setTargetAtTime(musicOn?0.9:0,mctx.currentTime,1.5);
+    playChord();
+    setInterval(playChord,4000);
+  }
+  $("snd").addEventListener("click",function(){
+    musicOn=!musicOn;
+    $("snd").textContent=musicOn?"Musique : oui":"Musique : non";
+    unlock();
+    if(!musicStarted){startMusic();}
+    else if(master){master.gain.setTargetAtTime(musicOn?0.9:0,mctx.currentTime,.3);}
+  });
+
+  var oui=$("oui"),non=$("non"),msg=$("msg");
+  var lines=[
+    "Allez, dis oui.",
+    "Le bouton Non est timide, il se cache.",
+    "Tu es sûre ? Réfléchis bien.",
+    "Je te promets des câlins et des snacks.",
+    "Ce bouton est cassé, je crois.",
+    "Même mon chat dit que tu devrais cliquer sur Oui.",
+    "Je suis drôle, tu l’as remarqué ? Bon point.",
+    "Regarde-le courir, il est plus sportif que moi.",
+    "Je sais faire des pâtes. Presque al dente.",
+    "Dernière chance avant que je boude.",
+    "Bon. Plus de Non pour toi."
+  ];
+  var n=0,tones=["#f9c6d7","#ee8fb0","#fde4ec","#d9608d"];
+  function petal(){
+    var p=document.createElement("div");
+    var s=10+Math.random()*16;
+    p.className="petal";
+    p.style.width=s+"px";p.style.height=s+"px";
+    p.style.background=tones[Math.floor(Math.random()*tones.length)];
+    p.style.left=Math.random()*100+"vw";
+    p.style.animationDuration=(4+Math.random()*4)+"s";
+    document.body.appendChild(p);
+    setTimeout(function(){p.remove()},9000);
+  }
+  var bg=null;
+  function startPetals(){if(!bg){bg=setInterval(petal,1100);}}
+  var last=0;
+  function move(){
+    if(non.parentNode!==document.body){document.body.appendChild(non);}
+    non.classList.add("run");
+    var vv=window.visualViewport;
+    var W=Math.min(window.innerWidth,document.documentElement.clientWidth||9999,vv?vv.width:9999);
+    var H=Math.min(window.innerHeight,document.documentElement.clientHeight||9999,vv?vv.height:9999);
+    var bw=non.offsetWidth||90,bh=non.offsetHeight||48;
+    var minX=12,minY=60;
+    var maxX=Math.max(minX,W-bw-12),maxY=Math.max(minY,H-bh-40);
+    non.style.left=Math.round(minX+Math.random()*(maxX-minX))+"px";
+    non.style.top=Math.round(minY+Math.random()*(maxY-minY))+"px";
+  }
+  window.addEventListener("resize",function(){if(non.classList.contains("run")){move();}});
+  function dodge(e){
+    if(e){e.preventDefault();}
+    var now=Date.now();
+    if(now-last<150){return;}
+    last=now;
+    n++;
+    oui.style.transform="scale("+Math.min(1+n*0.3,4.2)+")";
+    msg.textContent=lines[(n-1)%(lines.length-1)];
+    non.textContent=["Non","Non ?","Vraiment ?","Hmm","Pfff"][n%5];
+    move();
+  }
+  non.addEventListener("pointerdown",dodge);
+  non.addEventListener("click",function(e){e.preventDefault();});
+  non.addEventListener("mouseenter",function(){if(n>0&&non.style.display!=="none")move();});
+  setTimeout(function(){},0);
+  var obs=new MutationObserver(function(){if($("ask").style.display==="block"){startPetals();obs.disconnect();}});
+  obs.observe($("ask"),{attributes:true,attributeFilter:["style"]});
+
+  var colors=["#f9c6d7","#ee8fb0","#d9608d","#fde4ec","#8c2f55","#f4a6c1"];
+  function burst(x,y,count,power){
+    for(var k=0;k<count;k++){
+      var c=document.createElement("div");
+      var w=6+Math.random()*8,h=w*(Math.random()>.5?1:2.2);
+      c.className="confetti";
+      c.style.width=w+"px";c.style.height=h+"px";
+      c.style.left=x+"px";c.style.top=y+"px";
+      c.style.background=colors[Math.floor(Math.random()*colors.length)];
+      c.style.borderRadius=Math.random()>.5?"50%":"2px";
+      document.body.appendChild(c);
+      var a=Math.random()*Math.PI*2,d=power*(.35+Math.random()*.65);
+      var dx=Math.cos(a)*d,dy=Math.sin(a)*d-power*.25;
+      var fall=window.innerHeight*(.5+Math.random()*.6);
+      c.animate([
+        {transform:"translate(0,0) rotate(0deg)",opacity:1},
+        {transform:"translate("+dx+"px,"+dy+"px) rotate("+(Math.random()*540)+"deg)",opacity:1,offset:.45},
+        {transform:"translate("+(dx*1.2)+"px,"+(dy+fall)+"px) rotate("+(Math.random()*1080)+"deg)",opacity:0}
+      ],{duration:1800+Math.random()*1400,easing:"cubic-bezier(.2,.7,.4,1)"});
+      (function(el){setTimeout(function(){el.remove()},3400)})(c);
+    }
+  }
+  function fanfare(){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return;
+      var ctx=new AC(),t=ctx.currentTime;
+      function note(f,start,dur,type,vol){
+        var o=ctx.createOscillator(),g=ctx.createGain();
+        o.type=type;o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,t+start);
+        g.gain.exponentialRampToValueAtTime(vol,t+start+.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+start+dur);
+        o.connect(g);g.connect(ctx.destination);
+        o.start(t+start);o.stop(t+start+dur+.05);
+      }
+      var seq=[523.25,659.25,783.99,1046.5];
+      for(var k=0;k<seq.length;k++){note(seq[k],k*.11,.25,"triangle",.28);}
+      seq.forEach(function(f){note(f,.5,1.1,"triangle",.2);});
+      note(1318.5,.5,1.1,"sine",.12);
+      note(1567.98,.75,.9,"sine",.1);
+    }catch(err){}
+  }
+  oui.addEventListener("click",function(){
+    $("ask").style.display="none";
+    $("win").style.display="block";
+    clearInterval(bg);
+    fanfare();
+    var W=window.innerWidth,H=window.innerHeight;
+    burst(W/2,H/2,130,Math.min(W,H)*.9);
+    setTimeout(function(){burst(W*.15,H*.7,70,H*.6);burst(W*.85,H*.7,70,H*.6);},350);
+    setTimeout(function(){burst(W/2,H*.35,90,Math.min(W,H)*.8);},800);
+    for(var k=0;k<70;k++){setTimeout(petal,k*70);}
+    setInterval(petal,180);
+  });
+})();
+</script>
+</body>
+</html>
